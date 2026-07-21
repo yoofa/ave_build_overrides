@@ -12,9 +12,9 @@ def run_command(cmd, cwd=None, ignore_errors=False):
         print(f"Error executing command: {' '.join(cmd)}", file=sys.stderr)
         sys.exit(res.returncode)
 
-def main():
+def main(**kwargs):
     # Workspace root (where repo executes this hook from, i.e., ave/ root)
-    workspace_dir = os.getcwd()
+    workspace_dir = kwargs.get("repo_topdir", os.getcwd())
     
     print(f"Starting post-sync setup in {workspace_dir}...")
 

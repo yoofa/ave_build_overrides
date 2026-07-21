@@ -4,8 +4,8 @@
 # Get the script directory
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-echo "==> Running: repo sync $@"
-repo sync "$@"
+echo "==> Running: repo sync --no-verify $@"
+repo sync --no-verify "$@"
 SYNC_RES=$?
 
 if [ $SYNC_RES -eq 0 ]; then

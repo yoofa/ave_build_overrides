@@ -4,6 +4,7 @@ import os
 import sys
 import subprocess
 import shutil
+import ast
 
 
 def run_command(cmd, cwd=None, ignore_errors=False):
@@ -12,6 +13,35 @@ def run_command(cmd, cwd=None, ignore_errors=False):
     if res.returncode != 0 and not ignore_errors:
         print(f"Error executing command: {' '.join(cmd)}", file=sys.stderr)
         sys.exit(res.returncode)
+
+
+def ensure_out_gclient_entry(workspace_dir):
+    """Make depot_tools wrappers recognize an out/ directory below a url=None root."""
+    entries_path = os.path.join(workspace_dir, ".gclient_entries")
+    if not os.path.exists(entries_path):
+        return
+    try:
+        with open(entries_path, encoding="utf-8") as input_file:
+            statements = ast.parse(
+                input_file.read(), filename=entries_path
+            ).body
+        assignment = next(
+            statement for statement in statements
+            if isinstance(statement, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "entries"
+                    for target in statement.targets)
+        )
+        entries = ast.literal_eval(assignment.value)
+        if entries.get("out") is None and "out" in entries:
+            return
+        entries["out"] = None
+        with open(entries_path, "w", encoding="utf-8") as output_file:
+            output_file.write("entries = {\n")
+            for path, url in sorted(entries.items()):
+                output_file.write(f"  {path!r}: {url!r},\n")
+            output_file.write("}\n")
+    except (OSError, StopIteration, SyntaxError, ValueError) as error:
+        print(f"Warning: failed to update {entries_path}: {error}", file=sys.stderr)
 
 
 def main(**kwargs):
@@ -47,6 +77,7 @@ def main(**kwargs):
                 '"deps_file": "DEPS", "managed": False}]\n'
             )
         run_command([gclient_path, "sync"], cwd=workspace_dir)
+        ensure_out_gclient_entry(workspace_dir)
     else:
         print(
             "Warning: generated DEPS file or gclient not found. "

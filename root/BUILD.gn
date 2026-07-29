@@ -4,11 +4,7 @@ group("default") {
   testonly = true
   deps = []
 
-  if (enable_avp) {
+  if (path_exists("avp")) {
     deps += [ "//avp:default" ]
-  }
-
-  if (enable_cast) {
-    deps += [ "//cast:default" ]
   }
 }

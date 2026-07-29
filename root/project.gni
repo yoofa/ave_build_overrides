@@ -9,9 +9,4 @@ import("//build_overrides/build.gni")
 import("//base/build/ave.gni")
 
 declare_args() {
-  # Enable AVP module build
-  enable_avp = true
-
-  # Enable CAST module build (future screen projection/casting player software)
-  enable_cast = false
 }

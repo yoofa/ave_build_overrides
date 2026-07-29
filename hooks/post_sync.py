@@ -75,6 +75,7 @@ def main(**kwargs):
                 'solutions = [{"name": ".", '
                 '"url": None, '
                 '"deps_file": "DEPS", "managed": False}]\n'
+                'target_os = ["android", "linux"]\n'
             )
         run_command([gclient_path, "sync"], cwd=workspace_dir)
         ensure_out_gclient_entry(workspace_dir)
